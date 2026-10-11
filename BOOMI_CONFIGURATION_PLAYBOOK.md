@@ -71,6 +71,15 @@ Run these checks in a non-production environment with synthetic employee records
 
 Record each case, expected result, observed result, and evidence (sanitized execution/audit references) in the integration test record. See `docs/boomi/04-data-mapping.md` for transformation checks.
 
+### Retry, failure response, and alert tests
+
+- Verify retry policy by error class. Retry transient network/connectivity failures, HTTP `408`, `429` (respect `Retry-After`), and selected `5xx` responses using bounded exponential backoff with jitter. Make retry count and delay environment-configurable.
+- Do not retry validation or other permanent `4xx` responses (except `408`/`429`). Do not blindly retry a POST after a timeout: first confirm whether the destination committed the request, then use an idempotency key or lookup/reconciliation. A retry limit must prevent unbounded loops.
+- Test the failure path for non-2xx responses, malformed/unexpected response bodies, connection failures, and exhausted retries. Preserve HTTP status, endpoint alias, attempt count, correlation IDs, and a sanitized response/error summary; route the document to a durable retry queue or dead-letter/manual-recovery path with enough context to replay safely.
+- Confirm retry and failure records never expose credentials or unnecessary personal data. Keep the original correlation and idempotency keys through retries and recovery.
+- Verify alerting for exhausted retries, permanent failures, authentication/configuration failures, dead-letter growth, and sustained endpoint unavailability. Alerts should include process/environment, endpoint alias, severity, time window, correlation or execution reference, failure class, and runbook/owner; exclude secrets and sensitive payloads.
+- Deduplicate repeated alerts for the same incident, alert on meaningful thresholds rather than each retry, and confirm recovery/clear notifications or dashboard state. Send alerts through the team's configured Boomi monitoring or approved notification channel; assign an owner and response expectation.
+
 ### Canonical trigger contract (recommended new Boomi contract)
 
 This is a proposed contract for Boomi, not an existing repository endpoint:
@@ -141,6 +150,19 @@ The current simulator controller returns the saved ITSM `ServiceRequest` object,
 - Route non-2xx, timeout, schema error, or invalid enum to an error path; record process execution ID, event ID, employee number, endpoint alias, HTTP status, and a sanitized message.
 - The demo ITSM POST generates a new request number on every call and has no idempotency key or duplicate lookup. A retry after a timeout can create a duplicate. For safe retry, first add server-side idempotency (recommended) or implement a lookup-and-reconcile pattern with careful race handling. Until then, do not enable blind automatic POST retries.
 - Never put credentials or unnecessary employee personal data in process logs.
+
+### Retry and failure response policy
+
+- Retry only transient failures: connection/timeouts, HTTP `408`, `429` (honor `Retry-After`), and selected `5xx`. Use a bounded exponential backoff with jitter; configure maximum attempts and delay by environment.
+- Treat validation and other permanent `4xx` responses as non-retryable. Never blindly retry a non-idempotent create after a timeout; check the destination by correlation key or require server-side idempotency first.
+- On permanent failure or exhausted retries, route the event to a durable dead-letter/manual recovery path. Preserve the original event, execution ID, event/idempotency key, employee correlation key, endpoint alias, status, attempt history, and sanitized response details so an operator can reconcile before replay.
+- Redact authorization headers, secrets, and unnecessary personal data from failure records. Do not discard a response that may indicate the target committed before the connection failed; reconcile it before retrying.
+
+### Alerting and operational response
+
+- Configure alerts for exhausted retries, permanent request failures, authentication/configuration errors, dead-letter queue growth, and sustained endpoint outages. Use the approved Boomi monitoring or notification channel for the environment.
+- Include environment, process, endpoint alias, severity, time window, failure class, sanitized correlation/execution reference, and runbook/owner. Never include tokens or full employee payloads.
+- Deduplicate repeated alerts for one incident, set meaningful thresholds for transient failures, and confirm recovery through a resolved alert or dashboard state. Assign a team owner and response expectation for each alert class.
 
 ## Asset assignment process
 

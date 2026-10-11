@@ -52,6 +52,16 @@ For every endpoint call, verify a durable audit entry links the Boomi execution 
 
 For partial failures, test a downstream failure after a prior endpoint has committed. Verify the process can resume, reconcile, or compensate without duplicate creates. Test timeout-after-commit by querying the destination before retrying non-idempotent POSTs. Local database rollback can cover one service's writes; it cannot reverse a committed write in another service, which requires idempotency or a compensating/reconciliation flow. The HCM onboarding controller currently performs multiple repository writes without a controller-level transaction, so local all-or-nothing rollback must be enabled in the implementation before that criterion can pass.
 
+## Retry and failure response requirements
+
+Test bounded retry behavior for connectivity failures, HTTP `408`, `429` (honoring `Retry-After`), and selected `5xx` responses. Use environment-configurable exponential backoff with jitter and a maximum attempt count. Verify permanent validation/other `4xx` responses are not retried. Never blindly retry a non-idempotent POST after a timeout; reconcile against the destination or require idempotency first.
+
+For non-2xx responses, malformed responses, connection failures, and exhausted attempts, verify the event is classified and routed to an appropriate stop, retry, or durable dead-letter/manual recovery path. Preserve the event and idempotency keys, execution ID, employee correlation key, endpoint alias, status, attempt history, and sanitized response/error details so operators can reconcile before replay. Redact credentials and unnecessary employee data.
+
+## Alerting requirements
+
+Verify alerts trigger for exhausted retries, permanent failures, authentication/configuration errors, dead-letter growth, and sustained endpoint outages. Alerts should identify environment, process, endpoint alias, severity, time window, failure class, sanitized correlation/execution reference, and runbook/owner. Deduplicate repeated notifications for one incident, use thresholds for transient errors, and confirm recovery/clear behavior. Validate delivery through the environment's approved Boomi monitoring or notification channel; do not include tokens or full employee payloads.
+
 ## Proposed trigger event
 
 ```json
