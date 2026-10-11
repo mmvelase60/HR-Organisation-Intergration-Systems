@@ -1,0 +1,19 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: sita-hcm-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sita_hcm
+      MYSQL_USER: hcm
+      MYSQL_PASSWORD: hcm_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports: ["3307:3306"]
+    volumes: ["hcm_mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "hcm", "-phcm_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  hcm_mysql_data:

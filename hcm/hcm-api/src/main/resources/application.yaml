@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: hcm
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hcm}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    time-zone: Africa/Johannesburg
+
+server:
+  port: 8081
+  forward-headers-strategy: native
+  ssl:
+    enabled: ${TLS_ENABLED:false}
+    key-store: ${TLS_KEY_STORE:}
+    key-store-password: ${TLS_KEY_STORE_PASSWORD:}
+    key-store-type: ${TLS_KEY_STORE_TYPE:PKCS12}
+    key-alias: ${TLS_KEY_ALIAS:tomcat}
+    enabled-protocols: TLSv1.3,TLSv1.2
+
+hcm:
+  security:
+    require-https: ${HCM_REQUIRE_HTTPS:false}
+    oauth2:
+      enabled: ${HCM_OAUTH_ENABLED:false}
+      issuer-uri: ${HCM_OAUTH_ISSUER_URI:}
+      jwk-set-uri: ${HCM_OAUTH_JWKS_URI:}
+      audience: ${HCM_OAUTH_AUDIENCE:}
+    api-keys:
+      read-only: ${HCM_READ_KEY:}
+      read-write: ${HCM_WRITE_KEY:}
+    cors:
+      allowed-origins: ${HCM_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+    swagger:
+      enabled: ${HCM_SWAGGER_ENABLED:false}
+  demo-data:
+    enabled: ${HCM_DEMO_DATA_ENABLED:false}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

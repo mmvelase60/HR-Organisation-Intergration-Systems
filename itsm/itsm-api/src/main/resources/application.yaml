@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: itsm
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:itsm}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:Summer@123456}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    time-zone: Africa/Johannesburg
+
+server:
+  port: 8084
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

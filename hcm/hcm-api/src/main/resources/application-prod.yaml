@@ -1,0 +1,23 @@
+server:
+  ssl:
+    enabled: true
+    key-store: ${TLS_KEY_STORE}
+    key-store-password: ${TLS_KEY_STORE_PASSWORD}
+    key-store-type: ${TLS_KEY_STORE_TYPE:PKCS12}
+    key-alias: ${TLS_KEY_ALIAS:tomcat}
+    enabled-protocols: TLSv1.3,TLSv1.2
+
+hcm:
+  security:
+    require-https: true
+    oauth2:
+      enabled: true
+      issuer-uri: ${HCM_OAUTH_ISSUER_URI}
+      jwk-set-uri: ${HCM_OAUTH_JWKS_URI}
+      audience: ${HCM_OAUTH_AUDIENCE}
+    swagger:
+      enabled: false
+    cors:
+      allowed-origins: ${HCM_CORS_ALLOWED_ORIGINS}
+  demo-data:
+    enabled: false

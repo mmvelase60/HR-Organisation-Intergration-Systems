@@ -1,0 +1,21 @@
+flowchart TD
+  S([Start: API trigger or scheduled HCM poll]) --> I[Parse canonical onboarding event]
+  I --> V{Required fields present?<br/>eventId · employeeNumber · employeeName}
+  V -- No --> X[Build validation error; no ITSM call]
+  V -- Yes --> D{eventId already processed?}
+  D -- Yes --> R[Return saved result; avoid duplicate POST]
+  D -- No --> M[Map to ITSM request profile]
+  M --> P[HTTP Client: POST /api/v1/service-requests]
+  P --> C{HTTP 2xx?}
+  C -- Yes --> Q[Capture requestNumber + status]
+  Q --> L[Persist eventId, requestNumber, employeeNumber]
+  L --> H[Optional: update matching HCM onboarding task]
+  H --> O[Build success response / process result]
+  C -- No --> E[Sanitize error; record execution ID + status]
+  E --> F[Controlled retry or dead-letter/manual review]
+  X --> O
+  R --> O
+  F --> O
+
+  N["Important: current ITSM POST has no idempotency key.<br/>Do not use blind automatic retries until duplicate protection is added."]
+  P -.-> N

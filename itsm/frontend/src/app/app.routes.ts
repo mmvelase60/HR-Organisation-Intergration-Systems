@@ -1,0 +1,2 @@
+import {Routes} from '@angular/router'; import {DashboardComponent} from './dashboard/dashboard.component'; import {RequestsComponent} from './requests/requests.component'; import {NewRequestComponent} from './new-request/new-request.component';
+export const routes:Routes=[{path:'',component:DashboardComponent},{path:'requests',component:RequestsComponent},{path:'new-request',component:NewRequestComponent},{path:'**',redirectTo:''}];

@@ -1,0 +1,31 @@
+<article class="panel onboarding-card" aria-labelledby="onboarding-title">
+  <div class="onboarding-heading">
+    <div><p class="eyebrow">ONBOARDING</p><h2 id="onboarding-title">Joiner checklist</h2></div>
+    <span *ngIf="onboarding" class="progress-value">{{ progress }}%</span>
+  </div>
+
+  <div *ngIf="loading" class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span> Loading onboarding details…</div>
+  <div *ngIf="error" class="notice error" role="alert">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error && !onboarding">
+    <div class="not-started"><span class="start-icon" aria-hidden="true">↗</span><div><strong>Onboarding not started</strong><p>Start a checklist to track this joiner’s progress across HCM and connected systems.</p></div></div>
+    <form class="start-form" (ngSubmit)="startOnboarding()">
+      <label for="target-completion">Target completion date</label>
+      <div class="start-controls"><input id="target-completion" name="targetCompletionDate" type="date" [(ngModel)]="targetDate" [min]="employee.joinDate" required [disabled]="busy"><button class="button button-dark" type="submit" [disabled]="busy || !targetDate || targetDate < employee.joinDate">{{ busy ? 'Starting…' : 'Start onboarding' }}</button></div>
+      <small class="field-help">Must be on or after the join date ({{ employee.joinDate | date:'d MMM y' }}).</small>
+    </form>
+  </ng-container>
+
+  <ng-container *ngIf="!loading && onboarding">
+    <div class="progress-summary"><div class="progress-track" role="progressbar" [attr.aria-valuenow]="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Onboarding completion"><span [style.width.%]="progress"></span></div><div class="progress-meta"><span>{{ completedCount }} of {{ tasks.length }} tasks complete</span><span>Target {{ onboarding.targetCompletionDate | date:'d MMM y' }}</span></div></div>
+    <div *ngIf="actionError" class="notice error" role="alert">{{ actionError }}</div>
+    <div *ngIf="actionMessage" class="notice success" role="status">{{ actionMessage }}</div>
+    <div *ngIf="!tasks.length" class="empty-tasks">No checklist tasks were returned for this onboarding record.</div>
+    <ol *ngIf="tasks.length" class="task-list"><li *ngFor="let task of tasks; let i = index" class="task-row" [class.task-complete]="task.status === 'COMPLETED'">
+      <span class="task-number" [attr.aria-label]="'Task ' + (i + 1)">{{ task.status === 'COMPLETED' ? '✓' : (i + 1) }}</span>
+      <div class="task-description"><strong>{{ task.taskName }}</strong><span class="task-owner">{{ ownerLabel(task.ownerSystem) }}</span><span *ngIf="task.externalReference" class="task-reference">Reference: {{ task.externalReference }}</span><span *ngIf="task.notes" class="task-reference">{{ task.notes }}</span></div>
+      <div class="task-controls"><span class="status" [attr.data-status]="task.status">{{ statusLabel(task.status) }}</span><label class="visually-hidden" [for]="'task-status-' + task.id">Status for {{ task.taskName }}</label><select [id]="'task-status-' + task.id" [value]="task.status" [disabled]="busy" (change)="setTaskStatus(task, $any($event.target).value)"><option *ngFor="let status of taskStatuses" [value]="status">{{ statusLabel(status) }}</option></select></div>
+    </li></ol>
+    <div *ngIf="onboarding.status === 'COMPLETED'" class="completed-banner"><span aria-hidden="true">✓</span><div><strong>Onboarding complete</strong><p>All checklist tasks have been completed.</p></div></div>
+  </ng-container>
+</article>

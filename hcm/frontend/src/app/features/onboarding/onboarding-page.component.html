@@ -1,0 +1,9 @@
+<section class="onboarding-page">
+  <a [routerLink]="employee ? ['/employees', employee.employeeNumber] : '/employees'" class="back-link">← Back to employee record</a>
+  <div *ngIf="loading" class="panel state" role="status">Loading onboarding…</div>
+  <div *ngIf="error" class="notice error" role="alert">{{ error }} <a routerLink="/employees">View employees</a></div>
+  <ng-container *ngIf="!loading && employee as e">
+    <header class="page-heading"><div><p class="eyebrow">EMPLOYEE ONBOARDING</p><h1>{{ e.firstName }} {{ e.lastName }}</h1><p class="muted">{{ e.employeeNumber }} <span aria-hidden="true">·</span> {{ e.jobTitle }} <span aria-hidden="true">·</span> {{ e.department }}</p></div><a class="record-link" [routerLink]="['/employees', e.employeeNumber]">View employee 360 <span aria-hidden="true">→</span></a></header>
+    <app-onboarding class="onboarding-feature" [employee]="e" [onboarding]="onboarding" [tasks]="tasks" [loading]="false" [error]="onboardingError" [actionError]="actionError" [actionMessage]="actionMessage" [busy]="busy" (start)="startOnboarding($event)" (taskStatusChange)="updateTask($event)"></app-onboarding>
+  </ng-container>
+</section>

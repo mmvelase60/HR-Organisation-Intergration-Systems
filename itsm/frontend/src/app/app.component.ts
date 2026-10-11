@@ -1,0 +1,2 @@
+import {Component} from '@angular/core'; import {RouterLink,RouterOutlet} from '@angular/router'; import {HttpClientModule} from '@angular/common/http';
+@Component({selector:'app-root',standalone:true,imports:[RouterOutlet,RouterLink,HttpClientModule],template:`<header><a routerLink="/" class="brand">SITA <span>ITSM</span></a><nav><a routerLink="/">Dashboard</a><a routerLink="/requests">Service Requests</a><a routerLink="/new-request">New Request</a></nav></header><main><router-outlet/></main>`}) export class AppComponent{}

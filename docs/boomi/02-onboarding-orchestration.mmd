@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  participant HR as HCM / HR
+  participant Boomi
+  participant ITSM as Remedy-style ITSM simulator
+  participant Asset as Asset Management API
+  participant Varsity as SITA Varsity API
+
+  HR->>Boomi: ONBOARDING_STARTED (proposed trigger)
+  Note over HR,Boomi: Alternative: Boomi polls HCM onboarding/tasks.<br/>No event publisher or webhook is currently implemented.
+  Boomi->>Boomi: Validate event + check durable eventId ledger
+  Boomi->>ITSM: POST /api/v1/service-requests
+  ITSM-->>Boomi: simulator requestNumber + SUBMITTED status
+  Boomi->>Asset: POST /api/v1/assignments (requires selected assetId)
+  Asset-->>Boomi: assignment record + ACTIVE status
+  Boomi->>Varsity: POST /api/v1/enrollments (schema TBD from Swagger)
+  Varsity-->>Boomi: enrollment record (schema TBD)
+  Boomi->>Boomi: Persist downstream IDs and outcomes
+  Boomi->>HR: PATCH HCM task IDs with confirmed TaskStatus values
+  Note over HR: HCM completes onboarding when all six HCM tasks are complete.
+
+  alt validation or API failure
+    Boomi->>Boomi: Record sanitized error + process/event correlation IDs
+    Boomi-->>HR: Safe failure response or retryable polling state
+  else duplicate event
+    Boomi-->>HR: Return recorded outcome; do not repeat downstream POSTs
+  end
+  Note over ITSM: Local demo stand-in for the BMC boundary.<br/>Swap to the approved BMC API for a real deployment.

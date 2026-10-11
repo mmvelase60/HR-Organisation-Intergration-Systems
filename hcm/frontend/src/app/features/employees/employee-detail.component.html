@@ -1,0 +1,37 @@
+<section class="employee-page">
+  <a routerLink="/employees" class="back-link">← Back to employees</a>
+
+  <div *ngIf="loading" class="panel state" role="status">Loading employee record…</div>
+  <div *ngIf="error" class="notice error" role="alert">{{ error }} <a routerLink="/employees">Return to employees</a></div>
+
+  <ng-container *ngIf="!loading && employee as e">
+    <header class="employee-heading">
+      <div>
+        <p class="eyebrow">EMPLOYEE 360 <span aria-hidden="true">·</span> {{ e.employeeNumber }}</p>
+        <h1>{{ e.firstName }} {{ e.lastName }}</h1>
+        <p class="employee-role">{{ e.jobTitle }} <span aria-hidden="true">·</span> {{ e.department }}</p>
+      </div>
+      <span class="status" [attr.data-status]="e.status">{{ statusLabel(e.status) }}</span>
+    </header>
+
+    <div class="employee-grid">
+      <article class="panel employee-card">
+        <p class="eyebrow">EMPLOYEE DETAILS</p>
+        <h2>Personal and role information</h2>
+        <dl class="details">
+          <div><dt>Email</dt><dd><a [href]="'mailto:' + e.email">{{ e.email }}</a></dd></div>
+          <div><dt>Phone</dt><dd>{{ e.phoneNumber || 'Not provided' }}</dd></div>
+          <div><dt>Employment type</dt><dd>{{ e.employmentType || 'Not provided' }}</dd></div>
+          <div><dt>Department</dt><dd>{{ e.department }}</dd></div>
+          <div><dt>Job title</dt><dd>{{ e.jobTitle }}</dd></div>
+          <div><dt>Manager employee number</dt><dd>{{ e.managerEmployeeNumber || 'Not assigned' }}</dd></div>
+          <div><dt>Join date</dt><dd>{{ e.joinDate | date:'d MMMM y' }}</dd></div>
+          <div><dt>Onboarding due date</dt><dd>{{ e.onboardingDueDate ? (e.onboardingDueDate | date:'d MMMM y') : 'Not set' }}</dd></div>
+        </dl>
+      </article>
+
+      <div class="employee-actions"><label for="employee-status">Lifecycle status</label><select id="employee-status" [value]="e.status" [disabled]="statusBusy" (change)="changeEmployeeStatus($any($event.target).value)"><option value="JOINER">Joiner</option><option value="ONBOARDING">Onboarding</option><option value="ACTIVE">Active</option><option value="ON_HOLD">On hold</option><option value="EXITED">Exited</option></select><a *ngIf="onboarding" class="onboarding-link" [routerLink]="['/employees', e.employeeNumber, 'onboarding']">Open onboarding page <span aria-hidden="true">→</span></a></div>
+      <app-onboarding class="onboarding-feature" [employee]="e" [onboarding]="onboarding" [tasks]="tasks" [loading]="loadingOnboarding" [error]="onboardingError" [actionError]="actionError" [actionMessage]="actionMessage" [busy]="actionBusy" (start)="startOnboarding($event)" (taskStatusChange)="updateTask($event.task, $event.status)"></app-onboarding>
+    </div>
+  </ng-container>
+</section>

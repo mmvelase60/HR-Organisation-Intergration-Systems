@@ -1,0 +1,16 @@
+flowchart LR
+  HCM["HCM Spring Boot :8081<br/>Employee master + Employee 360<br/>POST /api/v1/employees<br/>POST /api/v1/onboarding"]
+  B["Boomi Cloud<br/>API / polling trigger<br/>Validate · map · route<br/>Idempotency · monitoring"]
+  ITSM["Remedy-style ITSM simulator :8084<br/>POST /api/v1/service-requests<br/>Demo request + fulfillment lifecycle"]
+  AM["Asset Management :8082<br/>POST /api/v1/assignments<br/>Owns inventory + assignment"]
+  V["SITA Varsity :8083<br/>POST /api/v1/enrollments*<br/>Owns courses + progress"]
+  HCM <-->|"Onboarding input / task status<br/>HTTPS + authenticated API"| B
+  B -->|"Create IT onboarding request"| ITSM
+  B -->|"Assign selected assetId"| AM
+  B -->|"Enroll in required courses"| V
+  ITSM -->|"Request number + status<br/>response or confirmed status query"| B
+  AM -->|"Assignment ID + status<br/>response or confirmed status query"| B
+  V -->|"Enrollment ID + progress<br/>response or confirmed status query"| B
+  B -->|"Update matching HCM task IDs"| HCM
+  N["* Varsity route is README-documented;<br/>confirm live Swagger schema.<br/><br/>ITSM is a local Remedy-style simulator,<br/>not a live BMC connection. Confirm secure<br/>runtime network reachability before activation."]
+  V -.-> N
