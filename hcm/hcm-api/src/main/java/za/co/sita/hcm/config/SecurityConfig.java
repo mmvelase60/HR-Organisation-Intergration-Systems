@@ -21,7 +21,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -70,7 +69,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").access((authentication, context) ->
                                 new org.springframework.security.authorization.AuthorizationDecision(
-                                        swaggerEnabled && hasScope(authentication.get(), "SCOPE_HCM_WRITE")))
+                                        swaggerEnabled))
                         .requestMatchers(HttpMethod.GET, "/api/v1/**").hasAnyAuthority("SCOPE_HCM_READ", "SCOPE_HCM_WRITE")
                         .requestMatchers(HttpMethod.HEAD, "/api/v1/**").hasAnyAuthority("SCOPE_HCM_READ", "SCOPE_HCM_WRITE")
                         .requestMatchers(HttpMethod.POST, "/api/v1/**").hasAuthority("SCOPE_HCM_WRITE")
@@ -149,11 +148,6 @@ public class SecurityConfig {
         response.getWriter().write("{\"status\":%d,\"error\":\"%s\"}".formatted(status, message));
     }
 
-    private static boolean hasScope(Authentication authentication, String scope) {
-        return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals(scope));
-    }
-
     static final class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         private static final int MINIMUM_KEY_BYTES = 32;
         private final byte[] readOnlyKey;
@@ -180,7 +174,12 @@ public class SecurityConfig {
                                         jakarta.servlet.FilterChain filterChain) throws IOException, jakarta.servlet.ServletException {
             String provided = request.getHeader("X-API-Key");
             if (provided != null && !provided.isBlank()) {
-                byte[] candidate = provided.trim().getBytes(StandardCharsets.UTF_8);
+                byte[] candidate;
+                try {
+                    candidate = normalized(provided);
+                } catch (IllegalStateException invalidKey) {
+                    candidate = new byte[0];
+                }
                 boolean writeKey = matches(candidate, readWriteKey);
                 boolean readKey = matches(candidate, readOnlyKey);
                 if (writeKey) {
