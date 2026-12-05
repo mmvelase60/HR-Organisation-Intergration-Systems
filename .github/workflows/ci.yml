@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: ${{ matrix.project }}/pom.xml
       - name: Run Maven tests
         working-directory: ${{ matrix.project }}
-        run: ./mvnw --batch-mode --no-transfer-progress test
+        run: bash ./mvnw --batch-mode --no-transfer-progress test
 
   frontend:
     name: Frontend build (${{ matrix.project }})
@@ -58,4 +58,4 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build frontend
         working-directory: ${{ matrix.project }}
-        run: npm run build
+        run: node ./node_modules/@angular/cli/bin/ng.js build
