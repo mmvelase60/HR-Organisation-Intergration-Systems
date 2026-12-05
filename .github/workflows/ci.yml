@@ -17,7 +17,7 @@ jobs:
       mysql:
         image: mysql:8.4
         env:
-          MYSQL_ROOT_PASSWORD: ci-only-db-password
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: hcm
         ports:
           - 3306:3306
@@ -30,9 +30,7 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_USERNAME: root
-      DB_PASSWORD: ci-only-db-password
-      ITSM_API_USERNAME: ci-test-user
-      ITSM_API_PASSWORD: ci-only-itsm-test-password
+      DB_PASSWORD: ""
     strategy:
       fail-fast: false
       matrix:
@@ -51,6 +49,23 @@ jobs:
           java-version: '17'
           cache: maven
           cache-dependency-path: ${{ matrix.project }}/pom.xml
+      - name: Generate temporary test credentials
+        run: |
+          hcm_jwt_secret="$(openssl rand -base64 48 | tr -d '\n')"
+          asset_username="ci-$(openssl rand -hex 8)"
+          asset_password="$(openssl rand -base64 24 | tr -d '\n')"
+          itsm_username="ci-$(openssl rand -hex 8)"
+          itsm_password="$(openssl rand -base64 24 | tr -d '\n')"
+          echo "::add-mask::$hcm_jwt_secret"
+          echo "::add-mask::$asset_password"
+          echo "::add-mask::$itsm_password"
+          {
+            printf 'HCM_JWT_SECRET=%s\n' "$hcm_jwt_secret"
+            printf 'ASSET_API_USERNAME=%s\n' "$asset_username"
+            printf 'ASSET_API_PASSWORD=%s\n' "$asset_password"
+            printf 'ITSM_API_USERNAME=%s\n' "$itsm_username"
+            printf 'ITSM_API_PASSWORD=%s\n' "$itsm_password"
+          } >> "$GITHUB_ENV"
       - name: Run Maven tests
         working-directory: ${{ matrix.project }}
         run: bash ./mvnw --batch-mode --no-transfer-progress test
