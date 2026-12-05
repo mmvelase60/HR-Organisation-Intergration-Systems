@@ -3,7 +3,7 @@ spring:
     name: asset-management
 
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:asset_management}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg
+    url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:asset_management}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:Summer@123456}
 
@@ -24,3 +24,9 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+app:
+  security:
+    swagger-enabled: ${ASSET_SWAGGER_ENABLED:false}
+    username: ${ASSET_API_USERNAME:}
+    password: ${ASSET_API_PASSWORD:}

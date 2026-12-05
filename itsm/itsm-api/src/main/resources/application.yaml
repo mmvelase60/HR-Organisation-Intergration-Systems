@@ -3,7 +3,7 @@ spring:
     name: itsm
 
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:itsm}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg
+    url: ${DB_URL:jdbc:h2:mem:itsm;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:Summer@123456}
 
@@ -17,6 +17,9 @@ spring:
 
   jackson:
     time-zone: Africa/Johannesburg
+  h2:
+    console:
+      enabled: false
 
 server:
   port: 8084
@@ -24,3 +27,9 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+app:
+  security:
+    swagger-enabled: ${ITSM_SWAGGER_ENABLED:false}
+    username: ${ITSM_API_USERNAME:}
+    password: ${ITSM_API_PASSWORD:}

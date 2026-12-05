@@ -12,7 +12,7 @@
 | ITSM requests by employee | `GET /api/v1/service-requests/employee/{employeeNumber}` | Useful for reconciliation; no idempotency guarantee |
 | Asset assignment | `POST /api/v1/assignments` | `assetId` and `employeeNumber` required; selected asset must be AVAILABLE or RETURNED |
 | Asset assignments by employee | `GET /api/v1/assignments/employee/{employeeNumber}` | Query current/history assignments |
-| Varsity enrollment | `POST /api/v1/enrollments` | README documents route, request schema must come from live Swagger |
+| Varsity enrollment | `POST /api/v1/enrollments` | `employeeNumber`, numeric `courseId`, optional `dueAt` (`YYYY-MM-DD`); send stable `Idempotency-Key` |
 
 ## Proposed canonical event to ITSM mapping
 
@@ -50,7 +50,7 @@ For each mapping, test the transformed payload against the target system's curre
 
 For every endpoint call, verify a durable audit entry links the Boomi execution ID, endpoint alias, method, timestamp, attempt, outcome/status, duration, and `employeeNumber` (plus `eventId` when available). Capture response identifiers needed for reconciliation, and retain response details only as allowed by policy. Confirm that success, non-2xx, timeout, and retry outcomes are distinguishable. Redact API keys, bearer tokens, and unnecessary employee personal data from logs.
 
-For partial failures, test a downstream failure after a prior endpoint has committed. Verify the process can resume, reconcile, or compensate without duplicate creates. Test timeout-after-commit by querying the destination before retrying non-idempotent POSTs. Local database rollback can cover one service's writes; it cannot reverse a committed write in another service, which requires idempotency or a compensating/reconciliation flow. The HCM onboarding controller currently performs multiple repository writes without a controller-level transaction, so local all-or-nothing rollback must be enabled in the implementation before that criterion can pass.
+For partial failures, test a downstream failure after a prior endpoint has committed. Verify the process can resume, reconcile, or compensate without duplicate creates. Test timeout-after-commit by querying the destination before retrying non-idempotent POSTs. Local database rollback can cover one service's writes; it cannot reverse a committed write in another service, which requires idempotency or a compensating/reconciliation flow. HCM onboarding creation and task updates use database transactions; validate rollback with a failing-write scenario.
 
 ## Retry and failure response requirements
 

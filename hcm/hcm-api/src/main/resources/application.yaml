@@ -4,7 +4,7 @@ spring:
 
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hcm}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg
-    username: ${DB_USERNAME}
+    username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}
 
   jpa:
@@ -32,11 +32,14 @@ server:
 hcm:
   security:
     require-https: ${HCM_REQUIRE_HTTPS:false}
-    oauth2:
-      enabled: ${HCM_OAUTH_ENABLED:false}
-      issuer-uri: ${HCM_OAUTH_ISSUER_URI:}
-      jwk-set-uri: ${HCM_OAUTH_JWKS_URI:}
-      audience: ${HCM_OAUTH_AUDIENCE:}
+    jwt:
+      secret: ${HCM_JWT_SECRET:}
+      issuer: ${HCM_JWT_ISSUER:hcm-api}
+      audience: ${HCM_JWT_AUDIENCE:hcm-portal}
+      expiration-minutes: ${HCM_JWT_EXPIRATION_MINUTES:30}
+    bootstrap:
+      username: ${HCM_BOOTSTRAP_USERNAME:}
+      password: ${HCM_BOOTSTRAP_PASSWORD:}
     api-keys:
       read-only: ${HCM_READ_KEY:}
       read-write: ${HCM_WRITE_KEY:}

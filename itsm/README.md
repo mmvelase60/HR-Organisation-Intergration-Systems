@@ -9,11 +9,13 @@ Models the BMC ITSM / Remedy side of employee onboarding: service requests, appr
 HCM creates EMP10045 -> Boomi creates an IT onboarding request in this simulator -> Service Desk demo user fulfills it -> Boomi sends the status to HCM Employee 360. The completion event/callback is future integration work.
 
 ## Backend
-Spring Boot 3.5.6 / Java 21 / H2 demo database / port 8084.
+Spring Boot / Java 17 / H2 demo database / port 8084.
 
-Run: `cd backend && mvn spring-boot:run`
+Run: `cd itsm-api && ./mvnw spring-boot:run` (PowerShell: `./mvnw.cmd spring-boot:run`)
 
 Swagger: `http://localhost:8084/swagger-ui.html`
+
+All API routes require HTTP Basic authentication. Set `ITSM_API_USERNAME` and `ITSM_API_PASSWORD` before starting the API; use a unique password of at least 16 characters and keep both values in a local environment or secrets manager. Database credentials are supplied with `DB_USERNAME` and `DB_PASSWORD`; no database password is bundled in application configuration. Swagger is disabled by default and can be enabled for isolated local demos with `ITSM_SWAGGER_ENABLED=true`.
 
 ## Frontend
 Angular 20 / port 4200.

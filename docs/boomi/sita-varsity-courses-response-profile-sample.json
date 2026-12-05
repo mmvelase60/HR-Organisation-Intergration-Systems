@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "code": "SV-ORI-001",
+    "title": "SITA Varsity Orientation",
+    "category": "Onboarding",
+    "description": "Introduction to SITA, its services, values and workplace practices.",
+    "durationHours": 2,
+    "status": "ACTIVE",
+    "mandatory": true
+  }
+]

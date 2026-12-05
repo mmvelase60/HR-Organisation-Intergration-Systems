@@ -14,15 +14,17 @@ Asset Management owns physical/digital asset inventory, allocation, return and l
 6. HCM Employee 360 displays the integrated readiness state.
 
 ## Run backend
-```bash
-cd backend
-mvn spring-boot:run
+```powershell
+cd asset-management-api
+./mvnw.cmd spring-boot:run
 ```
 Backend: http://localhost:8082
 Swagger: http://localhost:8082/swagger-ui.html
 
+All API routes require HTTP Basic authentication. Set `ASSET_API_USERNAME` and `ASSET_API_PASSWORD` before starting; use a unique password of at least 16 characters and store it outside source control. Supply `DB_USERNAME` and `DB_PASSWORD` through your local environment or secrets manager. Swagger is disabled by default; for an isolated local demo, enable it with `ASSET_SWAGGER_ENABLED=true`.
+
 ## Run frontend
-```bash
+```powershell
 cd frontend
 npm install
 npm start
@@ -30,7 +32,7 @@ npm start
 Frontend: http://localhost:4200
 
 ## Database
-Default: `jdbc:mysql://localhost:3306/sita_asset_management`, username `root`, password `root`.
+Configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in the runtime environment. Docker Compose uses host port 3307; supply the corresponding JDBC URL and credentials when starting the API outside Compose.
 
 Docker Compose uses host port 3307 for MySQL to avoid common local MySQL conflicts.
 

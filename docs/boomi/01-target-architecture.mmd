@@ -12,5 +12,5 @@ flowchart LR
   AM -->|"Assignment ID + status<br/>response or confirmed status query"| B
   V -->|"Enrollment ID + progress<br/>response or confirmed status query"| B
   B -->|"Update matching HCM task IDs"| HCM
-  N["* Varsity route is README-documented;<br/>confirm live Swagger schema.<br/><br/>ITSM is a local Remedy-style simulator,<br/>not a live BMC connection. Confirm secure<br/>runtime network reachability before activation."]
+  N["* Varsity accepts courseId + employeeNumber<br/>and Idempotency-Key; HTTP Basic auth.<br/><br/>ITSM is a local Remedy-style simulator,<br/>not a live BMC connection. Confirm secure<br/>runtime network reachability before activation."]
   V -.-> N

@@ -17,7 +17,7 @@ The attached `Employee Lifecycle Management.pdf` reinforces the desired showcase
 | HCM | `POST /api/v1/employees`, `POST /api/v1/onboarding`, `GET /api/v1/onboarding/{employeeNumber}/tasks`, `PATCH /api/v1/onboarding/{employeeNumber}/tasks/{taskId}?status=...` | Spring config and README: `8081` |
 | ITSM demo service | `POST /api/v1/service-requests`, `GET /api/v1/service-requests/employee/{employeeNumber}`, `PATCH /api/v1/service-requests/{number}/status?status=...` | `8084` (aligned with README; Spring config fixed) |
 | Asset Management | `POST /api/v1/assignments`, `GET /api/v1/assignments/employee/{employeeNumber}`, `GET /api/v1/assets` | `8082` |
-| SITA Varsity | README-documented `POST /api/v1/enrollments`, `GET /api/v1/enrollments/employee/{employeeNumber}`, `PATCH /api/v1/enrollments/{id}/progress?percent=...` | `8083` (Spring config fixed to match README and frontend) |
+| SITA Varsity | `GET /api/v1/courses`, `POST /api/v1/enrollments` (employeeNumber/courseId/optional dueAt/Idempotency-Key), `GET /api/v1/enrollments/employee/{employeeNumber}`, `PATCH /api/v1/enrollments/{id}/progress?percent=...` | `8083` |
 
 The confirmed ITSM priority values are `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`. Confirmed HCM task statuses are `PENDING`, `IN_PROGRESS`, `COMPLETED`, `BLOCKED`.
 
@@ -25,8 +25,8 @@ The repository port settings have been aligned to the documented demo layout: HC
 
 Other integration readiness gaps from repository inspection:
 
-- HCM now requires configured API keys, enforces read/write scopes, and has a production TLS profile. Asset Management and Varsity remain bootstrap/open security according to their READMEs. ITSM's README also describes demo boundary behavior. Do not expose services without authentication and network controls.
-- `company-varsity` has no controller source in `src/main/java`; its README documents endpoints and the frontend consumes them, but confirm the running implementation and request schema in its live Swagger UI before building operations.
+- HCM requires configured API keys/JWT scopes and has a production TLS profile. Asset Management, ITSM, and Varsity require configured HTTP Basic credentials; keep services behind approved network controls and HTTPS in shared environments.
+- SITA Varsity now has course and enrollment controllers in `company-varsity/sita-varsity-api`. Its enrollment API accepts employeeNumber, courseId, optional dueAt and optional Idempotency-Key; use `GET /api/v1/courses` to resolve active course IDs. All routes require configured HTTP Basic credentials. Verify the deployed live Swagger before promoting mappings.
 - The HCM onboarding creation endpoint creates six tasks but no Boomi trigger, event publisher, or webhook is present in the inspected controller. A process needs a defined trigger mechanism (a Boomi API call after employee creation, or scheduled HCM polling) before production. The current HCM UI creates an employee only; it does not call `POST /api/v1/onboarding`.
 - The employee and onboarding APIs are separate: creating an employee does not itself create onboarding. `POST /api/v1/onboarding` requires `employeeNumber` and `targetCompletionDate`.
 - The ITSM API is the deliberate local Remedy-style mock for the sales/demo scenario. It creates a service request in its own demo database; it does not create a real BMC Helix/Remedy ticket. The real BMC API connection is a later adapter/configuration step.
@@ -67,7 +67,7 @@ Run these checks in a non-production environment with synthetic employee records
 - Inject a failure after an earlier step succeeds (for example, ITSM succeeds and asset assignment or HCM status update fails). Verify the process records the successful side effect, stops or routes correctly, and can resume or compensate without creating duplicate requests or assignments.
 - Test timeout-after-commit separately from a clear rejection; reconcile by querying the target before retrying a non-idempotent POST. Verify idempotency or a documented compensation/reconciliation path for each retried operation.
 - For HCM onboarding creation, force a failure partway through creating the onboarding record and its tasks; verify no partial database state remains. For task updates, force a failure during status/progress persistence and verify the task, onboarding percentage/status, and employee status remain consistent.
-- A database transaction can roll back writes within one service, but cannot undo a committed write in another service. Cross-system recovery must therefore use idempotency, compensating actions, or a durable retry/reconciliation workflow. The current HCM onboarding controller performs multiple repository writes without a controller-level transaction, so its local rollback criterion requires transactional service logic before it can pass.
+- A database transaction can roll back writes within one service, but cannot undo a committed write in another service. Cross-system recovery must therefore use idempotency, compensating actions, or a durable retry/reconciliation workflow. HCM onboarding creation and task updates now use database transactions; validate rollback with a failing-write scenario.
 
 Record each case, expected result, observed result, and evidence (sanitized execution/audit references) in the integration test record. See `docs/boomi/04-data-mapping.md` for transformation checks.
 
@@ -181,7 +181,7 @@ Important: the repository does not expose an allocation-request endpoint that se
 
 ## Varsity enrollment process
 
-The README documents `POST /api/v1/enrollments`, but the repository currently contains no Varsity controller source to confirm the request schema. Open the live Swagger and create a JSON profile from the actual endpoint before mapping. Use employee-specific enrollment GET to check existing enrollments before retrying, if that API is confirmed. The repo does not document an idempotency contract.
+Use `GET /api/v1/courses` to select active courses, then `POST /api/v1/enrollments` with `employeeNumber`, `courseId` and optional ISO date `dueAt`. Send a stable `Idempotency-Key` for each employee/course assignment (for example, source `eventId` plus `courseId`), because one onboarding event can create multiple enrollments. On retry with the same employee/course/key, the service returns the prior enrollment; reusing the key for different employee/course data returns `409`. Use `GET /api/v1/enrollments/employee/{employeeNumber}` for reconciliation. Progress updates accept `0..100`; `100` completes the enrollment and creates a certificate reference. Configure Varsity HTTP Basic credentials in a Boomi connection/secret store, never in a process payload. Verify the deployed live Swagger before promoting mappings.
 
 ## HCM status synchronization
 

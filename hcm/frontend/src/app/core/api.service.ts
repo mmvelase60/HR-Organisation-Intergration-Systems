@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LoginSession } from './auth-session.service';
 
 export type EmployeeStatus = 'JOINER' | 'ONBOARDING' | 'ACTIVE' | 'ON_HOLD' | 'EXITED';
 export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'BLOCKED';
@@ -16,6 +17,9 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly base = 'http://localhost:8081/api/v1';
 
+  login(username: string, password: string): Observable<LoginSession> {
+    return this.http.post<LoginSession>(`${this.base}/auth/login`, { username, password });
+  }
   dashboard(): Observable<DashboardSummary> { return this.http.get<DashboardSummary>(`${this.base}/dashboard`); }
   employees(): Observable<Employee[]> { return this.http.get<Employee[]>(`${this.base}/employees`); }
   employee(employeeNumber: string): Observable<Employee> { return this.http.get<Employee>(`${this.base}/employees/${encodeURIComponent(employeeNumber)}`); }

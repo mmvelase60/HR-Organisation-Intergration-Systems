@@ -1,0 +1,9 @@
+{
+  "employeeNumber": "EMPTEST01",
+  "employeeName": "Demo Employee",
+  "serviceType": "IT Onboarding",
+  "summary": "Create IT onboarding request and provision standard employee access",
+  "priority": "HIGH",
+  "assignedGroup": "Service Desk",
+  "sourceSystem": "HCM"
+}

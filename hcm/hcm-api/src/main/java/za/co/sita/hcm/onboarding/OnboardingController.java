@@ -3,6 +3,7 @@ package za.co.sita.hcm.onboarding;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import za.co.sita.hcm.employee.*;
 
@@ -29,6 +30,7 @@ public class OnboardingController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public Onboarding create(@Valid @RequestBody OnboardingRequest r) {
         Employee e = employeeRepository.findByEmployeeNumber(r.employeeNumber()).orElseThrow(() -> new NoSuchElementException("Employee not found"));
         if (onboardingRepository.findByEmployeeEmployeeNumber(r.employeeNumber()).isPresent())
@@ -44,6 +46,7 @@ public class OnboardingController {
     }
 
     @PatchMapping("/{employeeNumber}/tasks/{taskId}")
+    @Transactional
     public OnboardingTask updateTask(@PathVariable String employeeNumber, @PathVariable Long taskId, @RequestParam TaskStatus status) {
         Onboarding o = get(employeeNumber);
         OnboardingTask t = taskRepository.findById(taskId).orElseThrow();

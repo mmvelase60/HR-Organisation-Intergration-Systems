@@ -10,11 +10,14 @@ server:
 hcm:
   security:
     require-https: true
-    oauth2:
-      enabled: true
-      issuer-uri: ${HCM_OAUTH_ISSUER_URI}
-      jwk-set-uri: ${HCM_OAUTH_JWKS_URI}
-      audience: ${HCM_OAUTH_AUDIENCE}
+    jwt:
+      secret: ${HCM_JWT_SECRET}
+      issuer: ${HCM_JWT_ISSUER:hcm-api}
+      audience: ${HCM_JWT_AUDIENCE:hcm-portal}
+      expiration-minutes: ${HCM_JWT_EXPIRATION_MINUTES:30}
+    bootstrap:
+      username: ${HCM_BOOTSTRAP_USERNAME:}
+      password: ${HCM_BOOTSTRAP_PASSWORD:}
     swagger:
       enabled: false
     cors:

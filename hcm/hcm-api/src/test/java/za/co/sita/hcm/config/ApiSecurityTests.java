@@ -22,14 +22,13 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {DashboardController.class, EmployeeController.class})
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JwtConfig.class})
 @TestPropertySource(properties = {
         "hcm.security.api-keys.read-only=test-read-key-not-for-production-32-bytes-minimum",
         "hcm.security.api-keys.read-write=test-write-key-not-for-production-32-bytes-minimum",
-        "hcm.security.oauth2.enabled=true",
-        "hcm.security.oauth2.issuer-uri=https://identity.example.invalid/issuer",
-        "hcm.security.oauth2.jwk-set-uri=https://identity.example.invalid/jwks",
-        "hcm.security.oauth2.audience=hcm-api",
+        "hcm.security.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
+        "hcm.security.jwt.issuer=hcm-api",
+        "hcm.security.jwt.audience=hcm-portal",
         "hcm.security.swagger.enabled=false"
 })
 class ApiSecurityTests {
@@ -57,7 +56,7 @@ class ApiSecurityTests {
     @Test
     void refusesWeakConfiguredApiKeys() {
         Assertions.assertThrows(IllegalStateException.class,
-                () -> new SecurityConfig.ApiKeyAuthenticationFilter("short", "", false));
+                () -> new SecurityConfig.ApiKeyAuthenticationFilter("short", ""));
     }
 
     @Test

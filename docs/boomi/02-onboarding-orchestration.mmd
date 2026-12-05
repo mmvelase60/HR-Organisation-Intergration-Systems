@@ -13,8 +13,8 @@ sequenceDiagram
   ITSM-->>Boomi: simulator requestNumber + SUBMITTED status
   Boomi->>Asset: POST /api/v1/assignments (requires selected assetId)
   Asset-->>Boomi: assignment record + ACTIVE status
-  Boomi->>Varsity: POST /api/v1/enrollments (schema TBD from Swagger)
-  Varsity-->>Boomi: enrollment record (schema TBD)
+  Boomi->>Varsity: GET active courses; POST enrollment with stable Idempotency-Key
+  Varsity-->>Boomi: enrollment ID, status, progress and course
   Boomi->>Boomi: Persist downstream IDs and outcomes
   Boomi->>HR: PATCH HCM task IDs with confirmed TaskStatus values
   Note over HR: HCM completes onboarding when all six HCM tasks are complete.

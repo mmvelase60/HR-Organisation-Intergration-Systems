@@ -10,13 +10,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(security = {
         @SecurityRequirement(name = "HcmApiKey"),
-        @SecurityRequirement(name = "HcmBearerToken")
+        @SecurityRequirement(name = "HcmJwt")
 })
 @SecurityScheme(name = "HcmApiKey", type = SecuritySchemeType.APIKEY,
         in = SecuritySchemeIn.HEADER, paramName = "X-API-Key",
         description = "Use the HCM read key for GET requests or the HCM write key for write requests.")
-@SecurityScheme(name = "HcmBearerToken", type = SecuritySchemeType.HTTP,
+@SecurityScheme(name = "HcmJwt", type = SecuritySchemeType.HTTP,
         scheme = "bearer", bearerFormat = "JWT",
-        description = "Use a provider-issued OAuth 2.0 access token with HCM_READ or HCM_WRITE scope.")
+        description = "Sign in at POST /api/v1/auth/login and paste the returned JWT.")
 public class OpenApiConfig {
 }
