@@ -5,7 +5,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:h2:mem:itsm;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:Summer@123456}
+    password: ${DB_PASSWORD:}
 
   jpa:
     hibernate:

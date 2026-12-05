@@ -5,7 +5,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:asset_management}?createDatabaseIfNotExist=true&serverTimezone=Africa/Johannesburg}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:Summer@123456}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:

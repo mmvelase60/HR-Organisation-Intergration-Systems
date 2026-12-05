@@ -13,6 +13,26 @@ jobs:
   backend:
     name: Backend tests (${{ matrix.project }})
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-db-password
+          MYSQL_DATABASE: hcm
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only-db-password
+      ITSM_API_USERNAME: ci-test-user
+      ITSM_API_PASSWORD: ci-only-itsm-test-password
     strategy:
       fail-fast: false
       matrix:
